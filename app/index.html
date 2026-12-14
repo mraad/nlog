@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NLOG boreholes 3D</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="https://js.arcgis.com/5.2/"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <arcgis-scene id="scene">
+      <arcgis-zoom slot="top-left"></arcgis-zoom>
+      <arcgis-navigation-toggle slot="top-left"></arcgis-navigation-toggle>
+      <arcgis-compass slot="top-left"></arcgis-compass>
+      <arcgis-home slot="top-left"></arcgis-home>
+      <arcgis-expand slot="top-right" expand-tooltip="Layers">
+        <arcgis-layer-list></arcgis-layer-list>
+      </arcgis-expand>
+      <arcgis-expand slot="top-right" expand-tooltip="Legend">
+        <arcgis-legend></arcgis-legend>
+      </arcgis-expand>
+      <arcgis-expand slot="top-right" expand-tooltip="Slice">
+        <arcgis-slice tilt-enabled></arcgis-slice>
+      </arcgis-expand>
+    </arcgis-scene>
+
+    <aside id="panel" aria-label="Borehole explorer">
+      <header>
+        <h1>
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
+            <path d="M1 4h26v4L1 15zM1 18l26-7v5L1 23zM6 25l21-6v6z"/>
+          </svg>
+          NLOG boreholes
+        </h1>
+        <select id="theme" aria-label="Theme">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </header>
+      <p id="status" role="status">Starting…</p>
+
+      <details id="translation" hidden>
+        <summary>Enable English translation</summary>
+        <section>
+          <label for="question">Ask in English</label>
+          <textarea id="question" rows="2" maxlength="1000" aria-describedby="destination"
+            placeholder="Map wells deeper than 5000 metres TVD"></textarea>
+          <div class="row">
+            <small id="destination"></small>
+            <button id="ask" type="button" disabled>Translate and run</button>
+          </div>
+        </section>
+      </details>
+
+      <section>
+        <div class="row">
+          <label for="saved">Saved questions</label>
+          <small>Runs locally</small>
+        </div>
+        <select id="saved" disabled>
+          <option value="">Choose a question to run…</option>
+        </select>
+        <div class="row">
+          <label for="preset">SQL query</label>
+          <small>DuckDB-WASM</small>
+        </div>
+        <select id="preset"></select>
+        <textarea id="sql" rows="6" spellcheck="false" aria-label="SQL text"></textarea>
+        <button id="run" type="button" disabled>Run query</button>
+        <p id="savedTitle" hidden></p>
+        <p id="result" role="status"></p>
+        <pre id="summary" hidden></pre>
+        <details>
+          <summary>Tables and map columns</summary>
+          <p id="tables"></p>
+          <p>Use <code>lon</code>, <code>lat</code> and <code>z</code> for maps. Elevation is in metres, positive up.
+            Add <code>value</code> for a colour scale or <code>category</code> for groups.</p>
+        </details>
+      </section>
+
+      <section class="sliders" aria-label="Scene settings">
+        <label for="ground">Ground opacity</label>
+        <input id="ground" type="range" min="0" max="1" step="0.05" value="0.4" />
+        <output id="groundOut" for="ground"></output>
+        <label for="exag">Vertical exaggeration</label>
+        <input id="exag" type="range" min="1" max="20" step="1" value="5" />
+        <output id="exagOut" for="exag"></output>
+      </section>
+      <footer>Source: <a href="https://www.nlog.nl/en/boreholes" target="_blank" rel="noopener">NLOG.NL</a> (TNO – Geological Survey of the Netherlands)
+        · <a href="https://www.nlog.nl/disclaimer" target="_blank" rel="noopener">Data terms</a><br>
+        Map: <span id="mapCredit"></span><a id="osmCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+    </aside>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

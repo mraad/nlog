@@ -1,0 +1,856 @@
+{
+  "model": {
+    "runtime": "llama.cpp",
+    "build_info": "b12977-1579b0254",
+    "model_path": "Qwen3.8-27B-Q8_0.gguf",
+    "model_ftype": "Q8_0"
+  },
+  "results": [
+    {
+      "id": 1,
+      "question": "How many wellbores have no known maximum vertical depth?",
+      "sql": "SELECT count(*) AS count FROM wellbore WHERE max_tv IS NULL",
+      "category": "depth",
+      "expected": [
+        "[7]"
+      ],
+      "match": true,
+      "actual": [
+        "[7]"
+      ],
+      "ms": [
+        545,
+        537
+      ]
+    },
+    {
+      "id": 2,
+      "question": "How many survey stations are deeper than 4200 metres below NAP?",
+      "sql": "SELECT count(*) AS stations FROM station WHERE z < -4200",
+      "category": "depth",
+      "expected": [
+        "[3523]"
+      ],
+      "match": true,
+      "actual": [
+        "[3523]"
+      ],
+      "ms": [
+        566,
+        560
+      ]
+    },
+    {
+      "id": 3,
+      "question": "What is the maximum along-hole depth among wells with fewer than 20 stations?",
+      "sql": "SELECT max(max_ah) AS max_ah FROM wellbore WHERE n_stations < 20",
+      "category": "depth",
+      "expected": [
+        "[4727]"
+      ],
+      "match": true,
+      "actual": [
+        "[4727]"
+      ],
+      "ms": [
+        713,
+        707
+      ]
+    },
+    {
+      "id": 4,
+      "question": "Count poroperm samples between 2100 and 2400 m below NAP inclusive with porosity over 18 percent.",
+      "sql": "SELECT count(*) AS samples\nFROM poroperm\nWHERE z <= -2100\n  AND z >= -2400\n  AND porosity > 18",
+      "category": "depth",
+      "expected": [
+        "[3344]"
+      ],
+      "match": true,
+      "actual": [
+        "[3344]"
+      ],
+      "ms": [
+        1046,
+        1039
+      ]
+    },
+    {
+      "id": 5,
+      "question": "How many Chalk intervals have more than 300 m of vertical thickness using top and bottom elevations?",
+      "sql": "SELECT count(*) AS count\nFROM stratigraphy\nWHERE unit_cd LIKE 'CK%'\n  AND (tv_bottom + z) > 300",
+      "category": "depth",
+      "expected": [
+        "[2608]"
+      ],
+      "match": true,
+      "actual": [
+        "[2608]"
+      ],
+      "ms": [
+        920,
+        894
+      ]
+    },
+    {
+      "id": 6,
+      "question": "How many Rotliegend intervals exceed 200 metres along hole?",
+      "sql": "SELECT count(*) AS intervals\nFROM stratigraphy\nWHERE unit_cd LIKE 'RO%'\n  AND (bottom_ah - top_ah) > 200",
+      "category": "depth",
+      "expected": [
+        "[559]"
+      ],
+      "match": true,
+      "actual": [
+        "[559]"
+      ],
+      "ms": [
+        957,
+        951
+      ]
+    },
+    {
+      "id": 7,
+      "question": "What is the mean positive depth below NAP of gas records with a known depth?",
+      "sql": "SELECT avg(-z) AS mean_depth FROM gas WHERE z IS NOT NULL",
+      "category": "depth",
+      "expected": [
+        "[2840.06255]"
+      ],
+      "match": true,
+      "actual": [
+        "[2840.06255]"
+      ],
+      "ms": [
+        565,
+        558
+      ]
+    },
+    {
+      "id": 8,
+      "question": "How many distinct wells reach below 3500 m NAP at a station with less than 4000 m along hole?",
+      "sql": "SELECT count(DISTINCT nitg_nr) FROM station WHERE z < -3500 AND ah < 4000",
+      "category": "depth",
+      "expected": [
+        "[736]"
+      ],
+      "match": true,
+      "actual": [
+        "[736]"
+      ],
+      "ms": [
+        819,
+        810
+      ]
+    },
+    {
+      "id": 9,
+      "question": "Count wells whose maximum along-hole depth exceeds 1.25 times their maximum vertical depth.",
+      "sql": "SELECT count(*) FROM wellbore WHERE max_ah > 1.25 * max_tv",
+      "category": "depth",
+      "expected": [
+        "[1048]"
+      ],
+      "match": true,
+      "actual": [
+        "[1048]"
+      ],
+      "ms": [
+        669,
+        664
+      ]
+    },
+    {
+      "id": 10,
+      "question": "Map all methane samples above 90 with known z deeper than 3000 m below NAP. Use methane as value.",
+      "sql": "SELECT methane AS value, lon, lat, z FROM gas WHERE methane > 90 AND z IS NOT NULL AND z < -3000",
+      "category": "depth",
+      "expected": 123,
+      "match": true,
+      "actual": 123,
+      "ms": [
+        902,
+        892
+      ]
+    },
+    {
+      "id": 11,
+      "question": "How many wellheads are west of 4 degrees east and south of 53 degrees north?",
+      "sql": "SELECT count(DISTINCT nitg_nr) AS wellheads FROM wellbore WHERE lon < 4 AND lat < 53",
+      "category": "spatial",
+      "expected": [
+        "[260]"
+      ],
+      "match": true,
+      "actual": [
+        "[260]"
+      ],
+      "ms": [
+        822,
+        809
+      ]
+    },
+    {
+      "id": 12,
+      "question": "Count wellheads in the inclusive box from 4.5 to 5.5 E and 52 to 53 N.",
+      "sql": "SELECT count(DISTINCT nitg_nr) AS wellheads FROM wellbore WHERE lon BETWEEN 4.5 AND 5.5 AND lat BETWEEN 52 AND 53",
+      "category": "spatial",
+      "expected": [
+        "[253]"
+      ],
+      "match": true,
+      "actual": [
+        "[253]"
+      ],
+      "ms": [
+        1044,
+        1036
+      ]
+    },
+    {
+      "id": 13,
+      "question": "What is the planar distance in metres between the wellheads AKM-01 and L10-07?",
+      "sql": "SELECT sqrt((a.east_m - b.east_m)^2 + (a.north_m - b.north_m)^2) AS distance_m\nFROM wellbore a\nCROSS JOIN wellbore b\nWHERE a.wellbore = 'AKM-01'\n  AND b.wellbore = 'L10-07'",
+      "category": "spatial",
+      "expected": [
+        "[119481.308]"
+      ],
+      "match": true,
+      "actual": [
+        "[119481.308]"
+      ],
+      "ms": [
+        1849,
+        1842
+      ]
+    },
+    {
+      "id": 14,
+      "question": "How many wellheads are between 15 and 35 km inclusive from AKM-01?",
+      "sql": "SELECT count(*) AS wellheads\nFROM wellbore a\nCROSS JOIN wellbore b\nWHERE b.wellbore = 'AKM-01'\n  AND sqrt((a.east_m - b.east_m)^2 + (a.north_m - b.north_m)^2) BETWEEN 15000 AND 35000",
+      "category": "spatial",
+      "expected": [
+        "[251]"
+      ],
+      "match": true,
+      "actual": [
+        "[251]"
+      ],
+      "ms": [
+        1893,
+        1881
+      ]
+    },
+    {
+      "id": 15,
+      "question": "Map wellheads east of 6.8 E with maximum vertical depth greater than 2000 metres. Use maximum vertical depth as value.",
+      "sql": "SELECT wellbore, max_tv AS value, lon, lat, 0 AS z FROM wellbore WHERE lon > 6.8 AND max_tv > 2000",
+      "category": "spatial",
+      "expected": 443,
+      "match": true,
+      "actual": 443,
+      "ms": [
+        1044,
+        1035
+      ]
+    },
+    {
+      "id": 16,
+      "question": "Map wellheads within 25 km of A05-01 excluding A05-01.",
+      "sql": "SELECT a.wellbore, a.lon, a.lat, 0 AS z\nFROM wellbore a\nCROSS JOIN wellbore b\nWHERE b.wellbore = 'A05-01'\n  AND a.wellbore <> 'A05-01'\n  AND sqrt((a.east_m - b.east_m)^2 + (a.north_m - b.north_m)^2) <= 25000",
+      "category": "spatial",
+      "expected": 2,
+      "match": true,
+      "actual": 2,
+      "ms": [
+        2347,
+        2336
+      ]
+    },
+    {
+      "id": 17,
+      "question": "Count distinct wells with any survey station north of 54 N but a wellhead at or south of 54 N.",
+      "sql": "SELECT count(*)\nFROM (\n    SELECT w.nitg_nr\n    FROM wellbore w\n    WHERE w.lat <= 54\n      AND EXISTS (\n          SELECT 1\n          FROM station s\n          WHERE s.nitg_nr = w.nitg_nr\n            AND s.lat > 54\n      )\n    GROUP BY w.nitg_nr\n)",
+      "category": "spatial",
+      "expected": [
+        "[0]"
+      ],
+      "match": true,
+      "actual": [
+        "[0]"
+      ],
+      "ms": [
+        1951,
+        1943
+      ]
+    },
+    {
+      "id": 18,
+      "question": "How many unique unordered pairs of different wells have wellheads less than 100 metres apart, including coincident locations?",
+      "sql": "SELECT count(*) AS pairs\nFROM wellbore a\nCROSS JOIN wellbore b\nWHERE a.nitg_nr < b.nitg_nr\n  AND sqrt((a.east_m - b.east_m)^2 + (a.north_m - b.north_m)^2) < 100",
+      "category": "spatial",
+      "expected": [
+        "[15665]"
+      ],
+      "match": true,
+      "actual": [
+        "[15665]"
+      ],
+      "ms": [
+        1646,
+        1633
+      ]
+    },
+    {
+      "id": 19,
+      "question": "Count stratigraphy intervals whose bottom longitude is more than 0.005 degrees east of the top longitude.",
+      "sql": "SELECT count(*) AS intervals\nFROM stratigraphy\nWHERE lon_bottom > lon + 0.005",
+      "category": "spatial",
+      "expected": [
+        "[574]"
+      ],
+      "match": true,
+      "actual": [
+        "[574]"
+      ],
+      "ms": [
+        712,
+        703
+      ]
+    },
+    {
+      "id": 20,
+      "question": "What is the average maximum vertical depth for wellheads with UTM easting above 650000 metres?",
+      "sql": "SELECT avg(max_tv) AS avg_max_tv FROM wellbore WHERE east_m > 650000",
+      "category": "spatial",
+      "expected": [
+        "[1543.81169]"
+      ],
+      "match": true,
+      "actual": [
+        "[1543.81169]"
+      ],
+      "ms": [
+        751,
+        746
+      ]
+    },
+    {
+      "id": 21,
+      "question": "How many gas records have an analysis date but no sampling date?",
+      "sql": "SELECT count(*) AS count FROM gas WHERE analysis_date IS NOT NULL AND sampling_date IS NULL",
+      "category": "time",
+      "expected": [
+        "[112]"
+      ],
+      "match": true,
+      "actual": [
+        "[112]"
+      ],
+      "ms": [
+        623,
+        616
+      ]
+    },
+    {
+      "id": 22,
+      "question": "Count Rock-Eval measurements made in the 1990s.",
+      "sql": "SELECT count(*) AS measurements\nFROM rock_eval\nWHERE measurement_date IS NOT NULL\n  AND year(measurement_date) BETWEEN 1990 AND 1999",
+      "category": "time",
+      "expected": [
+        "[12451]"
+      ],
+      "match": true,
+      "actual": [
+        "[12451]"
+      ],
+      "ms": [
+        993,
+        990
+      ]
+    },
+    {
+      "id": 23,
+      "question": "What was the earliest poroperm lab report date after 1 January 1980?",
+      "sql": "SELECT min(lab_report_date) AS earliest_date\nFROM poroperm\nWHERE lab_report_date > DATE '1980-01-01'",
+      "category": "time",
+      "expected": [
+        "[\"1980-02-24\"]"
+      ],
+      "match": true,
+      "actual": [
+        "[\"1980-02-24\"]"
+      ],
+      "ms": [
+        957,
+        951
+      ]
+    },
+    {
+      "id": 24,
+      "question": "How many distinct wells have vitrinite measurements dated in 2004?",
+      "sql": "SELECT count(DISTINCT nitg_nr) FROM vitrinite WHERE measurement_date IS NOT NULL AND year(measurement_date) = 2004",
+      "category": "time",
+      "expected": [
+        "[8]"
+      ],
+      "match": true,
+      "actual": [
+        "[8]"
+      ],
+      "ms": [
+        894,
+        889
+      ]
+    },
+    {
+      "id": 25,
+      "question": "How many survey stations were last updated in March 2026?",
+      "sql": "SELECT count(*) AS stations FROM station WHERE last_updated IS NOT NULL AND month(last_updated) = 3 AND year(last_updated) = 2026",
+      "category": "time",
+      "expected": [
+        "[295151]"
+      ],
+      "match": true,
+      "actual": [
+        "[295151]"
+      ],
+      "ms": [
+        911,
+        905
+      ]
+    },
+    {
+      "id": 26,
+      "question": "How many gas records have sampling and analysis in different calendar years?",
+      "sql": "SELECT count(*) AS records\nFROM gas\nWHERE sampling_date IS NOT NULL\n  AND analysis_date IS NOT NULL\n  AND year(sampling_date) <> year(analysis_date)",
+      "category": "time",
+      "expected": [
+        "[56]"
+      ],
+      "match": true,
+      "actual": [
+        "[56]"
+      ],
+      "ms": [
+        1013,
+        1009
+      ]
+    },
+    {
+      "id": 27,
+      "question": "What is the median number of days from gas sampling to analysis excluding negative intervals?",
+      "sql": "SELECT median(analysis_date - sampling_date) AS median_days\nFROM gas\nWHERE sampling_date IS NOT NULL\n  AND analysis_date IS NOT NULL\n  AND analysis_date - sampling_date >= 0",
+      "category": "time",
+      "expected": [
+        "[13]"
+      ],
+      "match": true,
+      "actual": [
+        "[13]"
+      ],
+      "ms": [
+        1097,
+        1094
+      ]
+    },
+    {
+      "id": 28,
+      "question": "Return year and number of distinct wells with poroperm lab reports for each represented year from 2010 through 2020.",
+      "sql": "SELECT\n    year(lab_report_date) AS yr,\n    count(DISTINCT nitg_nr) AS wells\nFROM poroperm\nWHERE lab_report_date IS NOT NULL\n  AND year(lab_report_date) BETWEEN 2010 AND 2020\nGROUP BY year(lab_report_date)\nORDER BY yr",
+      "category": "time",
+      "expected": [
+        "[2011,3]",
+        "[2012,2]",
+        "[2013,7]",
+        "[2014,4]",
+        "[2015,2]",
+        "[2018,2]",
+        "[2019,1]"
+      ],
+      "match": true,
+      "actual": [
+        "[2011,3]",
+        "[2012,2]",
+        "[2013,7]",
+        "[2014,4]",
+        "[2015,2]",
+        "[2018,2]",
+        "[2019,1]"
+      ],
+      "ms": [
+        1722,
+        1715
+      ]
+    },
+    {
+      "id": 29,
+      "question": "How many distinct wells had gas sampled both before 1980 and on or after 1980?",
+      "sql": "SELECT count(*) FROM (\n    SELECT nitg_nr\n    FROM gas\n    WHERE sampling_date < DATE '1980-01-01'\n    INTERSECT\n    SELECT nitg_nr\n    FROM gas\n    WHERE sampling_date >= DATE '1980-01-01'\n)",
+      "category": "time",
+      "expected": [
+        "[2]"
+      ],
+      "match": true,
+      "actual": [
+        "[2]"
+      ],
+      "ms": [
+        1700,
+        1694
+      ]
+    },
+    {
+      "id": 30,
+      "question": "How many Chalk tops were last updated on or after 1 July 2025?",
+      "sql": "SELECT count(*) AS count\nFROM stratigraphy\nWHERE unit_cd LIKE 'CK%'\n  AND last_updated >= DATE '2025-07-01'",
+      "category": "time",
+      "expected": [
+        "[2286]"
+      ],
+      "match": true,
+      "actual": [
+        "[2286]"
+      ],
+      "ms": [
+        996,
+        992
+      ]
+    },
+    {
+      "id": 31,
+      "question": "How many gas records have methane but no carbon dioxide value?",
+      "sql": "SELECT count(*) AS count FROM gas WHERE methane IS NOT NULL AND co2 IS NULL",
+      "category": "samples",
+      "expected": [
+        "[58]"
+      ],
+      "match": true,
+      "actual": [
+        "[58]"
+      ],
+      "ms": [
+        599,
+        595
+      ]
+    },
+    {
+      "id": 32,
+      "question": "What is the median porosity of samples with horizontal permeability above 100 mD?",
+      "sql": "SELECT median(porosity) AS median_porosity\nFROM poroperm\nWHERE perm_h > 100",
+      "category": "samples",
+      "expected": [
+        "[21.5]"
+      ],
+      "match": true,
+      "actual": [
+        "[21.5]"
+      ],
+      "ms": [
+        750,
+        744
+      ]
+    },
+    {
+      "id": 33,
+      "question": "Count samples with positive vertical permeability greater than horizontal permeability.",
+      "sql": "SELECT count(*) AS count FROM poroperm WHERE perm_v > 0 AND perm_v > perm_h",
+      "category": "samples",
+      "expected": [
+        "[2825]"
+      ],
+      "match": true,
+      "actual": [
+        "[2825]"
+      ],
+      "ms": [
+        686,
+        678
+      ]
+    },
+    {
+      "id": 34,
+      "question": "How many Rock-Eval TOC measurements exceed 2 percent?",
+      "sql": "SELECT count(*) AS count\nFROM rock_eval\nWHERE parameter = 'totaal organisch koolstof [%]'\n  AND value > 2",
+      "category": "samples",
+      "expected": [
+        "[1627]"
+      ],
+      "match": true,
+      "actual": [
+        "[1627]"
+      ],
+      "ms": [
+        893,
+        883
+      ]
+    },
+    {
+      "id": 35,
+      "question": "What is the average vitrinite value for the parameter 'vitrinite reflectance (random, mean) - %Rr'?",
+      "sql": "SELECT avg(value) AS value FROM vitrinite WHERE parameter = 'vitrinite reflectance (random, mean) - %Rr'",
+      "category": "samples",
+      "expected": [
+        "[1.10258644]"
+      ],
+      "match": true,
+      "actual": [
+        "[1.10258644]"
+      ],
+      "ms": [
+        856,
+        847
+      ]
+    },
+    {
+      "id": 36,
+      "question": "Return the gas unit and average methane for each non-null unit.",
+      "sql": "SELECT unit, AVG(methane) AS avg_methane FROM gas WHERE unit IS NOT NULL GROUP BY unit",
+      "category": "samples",
+      "expected": [
+        "[\"%\",85.8990942]",
+        "[\"mol%\",85.2001387]",
+        "[\"vol%\",79.5838636]"
+      ],
+      "match": true,
+      "actual": [
+        "[\"%\",85.8990942]",
+        "[\"mol%\",85.2001387]",
+        "[\"vol%\",79.5838636]"
+      ],
+      "ms": [
+        727,
+        718
+      ]
+    },
+    {
+      "id": 37,
+      "question": "How many wells have at least 25 samples with porosity above 20 percent?",
+      "sql": "SELECT count(*) FROM (\n    SELECT p.nitg_nr\n    FROM poroperm p\n    WHERE p.porosity > 20\n    GROUP BY p.nitg_nr\n    HAVING count(*) >= 25\n)",
+      "category": "samples",
+      "expected": [
+        "[333]"
+      ],
+      "match": true,
+      "actual": [
+        "[333]"
+      ],
+      "ms": [
+        1327,
+        1319
+      ]
+    },
+    {
+      "id": 38,
+      "question": "What percentage of all gas records lack a z coordinate, from 0 to 100 without rounding?",
+      "sql": "SELECT\n  100.0 * count(*) FILTER (WHERE z IS NULL) / count(*) AS value\nFROM gas",
+      "category": "samples",
+      "expected": [
+        "[45.4099509]"
+      ],
+      "match": true,
+      "actual": [
+        "[45.4099509]"
+      ],
+      "ms": [
+        811,
+        814
+      ]
+    },
+    {
+      "id": 39,
+      "question": "Map Rock-Eval TOC measurements over 5 percent, using TOC as value.",
+      "sql": "SELECT\n    r.nitg_nr,\n    r.wellbore,\n    r.ah,\n    r.value AS value,\n    r.lon,\n    r.lat,\n    r.z\nFROM rock_eval r\nWHERE r.parameter = 'totaal organisch koolstof [%]'\n  AND r.value > 5",
+      "category": "samples",
+      "expected": 1104,
+      "match": true,
+      "actual": 1104,
+      "ms": [
+        1759,
+        1754
+      ]
+    },
+    {
+      "id": 40,
+      "question": "Count wells with at least three different non-null gas formations.",
+      "sql": "SELECT count(*) FROM (\n    SELECT nitg_nr\n    FROM gas\n    WHERE formation IS NOT NULL\n    GROUP BY nitg_nr\n    HAVING count(DISTINCT formation) >= 3\n)",
+      "category": "samples",
+      "expected": [
+        "[38]"
+      ],
+      "match": true,
+      "actual": [
+        "[38]"
+      ],
+      "ms": [
+        1158,
+        1151
+      ]
+    },
+    {
+      "id": 41,
+      "question": "How many wells have both gas samples and vitrinite records?",
+      "sql": "SELECT count(*) FROM (\n    SELECT g.nitg_nr\n    FROM gas g\n    INTERSECT\n    SELECT v.nitg_nr\n    FROM vitrinite v\n)",
+      "category": "joins",
+      "expected": [
+        "[49]"
+      ],
+      "match": true,
+      "actual": [
+        "[49]"
+      ],
+      "ms": [
+        1074,
+        1069
+      ]
+    },
+    {
+      "id": 42,
+      "question": "How many wells have Rock-Eval records but no poroperm records?",
+      "sql": "SELECT count(*) FROM wellbore w WHERE EXISTS (SELECT 1 FROM rock_eval r WHERE r.nitg_nr = w.nitg_nr) AND NOT EXISTS (SELECT 1 FROM poroperm p WHERE p.nitg_nr = w.nitg_nr)",
+      "category": "joins",
+      "expected": [
+        "[53]"
+      ],
+      "match": true,
+      "actual": [
+        "[53]"
+      ],
+      "ms": [
+        1409,
+        1398
+      ]
+    },
+    {
+      "id": 43,
+      "question": "How many wells have records in all four sample tables?",
+      "sql": "SELECT count(*)\nFROM wellbore w\nWHERE (SELECT count(*) FROM gas g WHERE g.nitg_nr = w.nitg_nr) > 0\n  AND (SELECT count(*) FROM poroperm p WHERE p.nitg_nr = w.nitg_nr) > 0\n  AND (SELECT count(*) FROM rock_eval r WHERE r.nitg_nr = w.nitg_nr) > 0\n  AND (SELECT count(*) FROM vitrinite v WHERE v.nitg_nr = w.nitg_nr) > 0",
+      "category": "joins",
+      "expected": [
+        "[32]"
+      ],
+      "match": true,
+      "actual": [
+        "[32]"
+      ],
+      "ms": [
+        2661,
+        2657
+      ]
+    },
+    {
+      "id": 44,
+      "question": "Count wellbores with no exported stratigraphy.",
+      "sql": "SELECT count(*) FROM wellbore w WHERE (SELECT count(*) FROM stratigraphy s WHERE s.nitg_nr = w.nitg_nr) = 0",
+      "category": "joins",
+      "expected": [
+        "[104]"
+      ],
+      "match": true,
+      "actual": [
+        "[104]"
+      ],
+      "ms": [
+        928,
+        929
+      ]
+    },
+    {
+      "id": 45,
+      "question": "How many methane measurements above 80 come from wells whose maximum vertical depth exceeds 3200 metres?",
+      "sql": "SELECT count(*) AS count\nFROM gas g\nJOIN wellbore w ON g.nitg_nr = w.nitg_nr\nWHERE g.methane > 80\n  AND w.max_tv > 3200",
+      "category": "joins",
+      "expected": [
+        "[666]"
+      ],
+      "match": true,
+      "actual": [
+        "[666]"
+      ],
+      "ms": [
+        1263,
+        1257
+      ]
+    },
+    {
+      "id": 46,
+      "question": "Count distinct wells with porosity above 25 somewhere and a Chalk top anywhere in the same well.",
+      "sql": "SELECT count(*) FROM (\n    SELECT nitg_nr FROM poroperm WHERE porosity > 25\n    INTERSECT\n    SELECT nitg_nr FROM stratigraphy WHERE unit_cd LIKE 'CK%'\n)",
+      "category": "joins",
+      "expected": [
+        "[467]"
+      ],
+      "match": true,
+      "actual": [
+        "[467]"
+      ],
+      "ms": [
+        1179,
+        1172
+      ]
+    },
+    {
+      "id": 47,
+      "question": "Count poroperm sample rows that fall inside at least one Rotliegend interval in the same well using inclusive along-hole bounds.",
+      "sql": "SELECT count(*)\nFROM poroperm p\nWHERE EXISTS (\n    SELECT 1\n    FROM stratigraphy s\n    WHERE s.nitg_nr = p.nitg_nr\n      AND s.unit_cd LIKE 'RO%'\n      AND p.ah >= s.top_ah\n      AND p.ah <= s.bottom_ah\n)",
+      "category": "joins",
+      "expected": [
+        "[108156]"
+      ],
+      "match": true,
+      "actual": [
+        "[108156]"
+      ],
+      "ms": [
+        1739,
+        1731
+      ]
+    },
+    {
+      "id": 48,
+      "question": "How many wells have more than 100 survey stations but fewer than 20 exported path vertices, including wells with zero vertices?",
+      "sql": "SELECT count(*)\nFROM wellbore w\nWHERE w.n_stations > 100\n  AND (SELECT count(*) FROM path p WHERE p.nitg_nr = w.nitg_nr) < 20",
+      "category": "joins",
+      "expected": [
+        "[1817]"
+      ],
+      "match": true,
+      "actual": [
+        "[1817]"
+      ],
+      "ms": [
+        1222,
+        1215
+      ]
+    },
+    {
+      "id": 49,
+      "question": "How many distinct wells have a gas sample deeper below NAP than their shallowest Chalk top?",
+      "sql": "SELECT count(*) FROM (\n    SELECT g.nitg_nr\n    FROM gas g\n    JOIN stratigraphy s ON g.nitg_nr = s.nitg_nr\n    WHERE s.unit_cd LIKE 'CK%'\n      AND g.z < s.z\n    GROUP BY g.nitg_nr\n    HAVING min(g.z) < max(s.z)\n)",
+      "category": "joins",
+      "expected": [
+        "[312]"
+      ],
+      "match": true,
+      "actual": [
+        "[312]"
+      ],
+      "ms": [
+        1860,
+        1853
+      ]
+    },
+    {
+      "id": 50,
+      "question": "Map wellheads with at least five gas samples, using the sample count as value.",
+      "sql": "SELECT\n    w.wellbore,\n    w.lon,\n    w.lat,\n    0 AS z,\n    (SELECT count(*) FROM gas g WHERE g.nitg_nr = w.nitg_nr) AS value\nFROM wellbore w\nWHERE (SELECT count(*) FROM gas g WHERE g.nitg_nr = w.nitg_nr) >= 5",
+      "category": "joins",
+      "expected": 82,
+      "match": true,
+      "actual": 82,
+      "ms": [
+        1922,
+        1916
+      ]
+    }
+  ]
+}

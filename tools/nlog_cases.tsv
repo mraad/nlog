@@ -1,0 +1,51 @@
+category	question	reference
+depth	How many wellbores have no known maximum vertical depth?	select count(*) from wellbore where max_tv is null
+depth	How many survey stations are deeper than 4200 metres below NAP?	select count(*) from station where z < -4200
+depth	What is the maximum along-hole depth among wells with fewer than 20 stations?	select max(max_ah) from wellbore where n_stations<20
+depth	Count poroperm samples between 2100 and 2400 m below NAP inclusive with porosity over 18 percent.	select count(*) from poroperm where z between -2400 and -2100 and porosity>18
+depth	How many Chalk intervals have more than 300 m of vertical thickness using top and bottom elevations?	select count(*) from stratigraphy where unit_cd like 'CK%' and tv_bottom+z>300
+depth	How many Rotliegend intervals exceed 200 metres along hole?	select count(*) from stratigraphy where unit_cd like 'RO%' and bottom_ah-top_ah>200
+depth	What is the mean positive depth below NAP of gas records with a known depth?	select avg(-z) from gas
+depth	How many distinct wells reach below 3500 m NAP at a station with less than 4000 m along hole?	select count(distinct nitg_nr) from station where z < -3500 and ah<4000
+depth	Count wells whose maximum along-hole depth exceeds 1.25 times their maximum vertical depth.	select count(*) from wellbore where max_ah>1.25*max_tv
+depth	Map all methane samples above 90 with known z deeper than 3000 m below NAP. Use methane as value.	select lon,lat,z,methane as value from gas where methane>90 and z< -3000
+spatial	How many wellheads are west of 4 degrees east and south of 53 degrees north?	select count(*) from wellbore where lon<4 and lat<53
+spatial	Count wellheads in the inclusive box from 4.5 to 5.5 E and 52 to 53 N.	select count(*) from wellbore where lon between 4.5 and 5.5 and lat between 52 and 53
+spatial	What is the planar distance in metres between the wellheads AKM-01 and L10-07?	select sqrt((a.east_m-b.east_m)^2+(a.north_m-b.north_m)^2) from wellbore a,wellbore b where a.wellbore='AKM-01' and b.wellbore='L10-07'
+spatial	How many wellheads are between 15 and 35 km inclusive from AKM-01?	select count(*) from wellbore a,wellbore b where b.wellbore='AKM-01' and (a.east_m-b.east_m)^2+(a.north_m-b.north_m)^2 between 225000000 and 1225000000
+spatial	Map wellheads east of 6.8 E with maximum vertical depth greater than 2000 metres. Use maximum vertical depth as value.	select lon,lat,0 as z,max_tv as value from wellbore where lon>6.8 and max_tv>2000
+spatial	Map wellheads within 25 km of A05-01 excluding A05-01.	select a.lon,a.lat,0 as z from wellbore a,wellbore b where b.wellbore='A05-01' and a.nitg_nr<>b.nitg_nr and (a.east_m-b.east_m)^2+(a.north_m-b.north_m)^2<=625000000
+spatial	Count distinct wells with any survey station north of 54 N but a wellhead at or south of 54 N.	select count(distinct s.nitg_nr) from station s join wellbore w using(nitg_nr) where s.lat>54 and w.lat<=54
+spatial	How many unique unordered pairs of different wells have wellheads less than 100 metres apart, including coincident locations?	select count(*) from wellbore a join wellbore b on a.nitg_nr<b.nitg_nr where (a.east_m-b.east_m)^2+(a.north_m-b.north_m)^2<10000
+spatial	Count stratigraphy intervals whose bottom longitude is more than 0.005 degrees east of the top longitude.	select count(*) from stratigraphy where lon_bottom-lon>0.005
+spatial	What is the average maximum vertical depth for wellheads with UTM easting above 650000 metres?	select avg(max_tv) from wellbore where east_m>650000
+time	How many gas records have an analysis date but no sampling date?	select count(*) from gas where analysis_date is not null and sampling_date is null
+time	Count Rock-Eval measurements made in the 1990s.	select count(*) from rock_eval where year(measurement_date) between 1990 and 1999
+time	What was the earliest poroperm lab report date after 1 January 1980?	select min(lab_report_date) from poroperm where lab_report_date>date '1980-01-01'
+time	How many distinct wells have vitrinite measurements dated in 2004?	select count(distinct nitg_nr) from vitrinite where year(measurement_date)=2004
+time	How many survey stations were last updated in March 2026?	select count(*) from station where last_updated between date '2026-03-01' and date '2026-03-31'
+time	How many gas records have sampling and analysis in different calendar years?	select count(*) from gas where year(sampling_date)<>year(analysis_date)
+time	What is the median number of days from gas sampling to analysis excluding negative intervals?	select median(analysis_date-sampling_date) from gas where analysis_date>=sampling_date
+time	Return year and number of distinct wells with poroperm lab reports for each represented year from 2010 through 2020.	select year(lab_report_date),count(distinct nitg_nr) from poroperm where year(lab_report_date) between 2010 and 2020 group by 1
+time	How many distinct wells had gas sampled both before 1980 and on or after 1980?	select count(*) from (select nitg_nr from gas group by 1 having min(sampling_date)<date '1980-01-01' and max(sampling_date)>=date '1980-01-01')
+time	How many Chalk tops were last updated on or after 1 July 2025?	select count(*) from stratigraphy where unit_cd like 'CK%' and last_updated>=date '2025-07-01'
+samples	How many gas records have methane but no carbon dioxide value?	select count(*) from gas where methane is not null and co2 is null
+samples	What is the median porosity of samples with horizontal permeability above 100 mD?	select median(porosity) from poroperm where perm_h>100
+samples	Count samples with positive vertical permeability greater than horizontal permeability.	select count(*) from poroperm where perm_v>0 and perm_v>perm_h
+samples	How many Rock-Eval TOC measurements exceed 2 percent?	select count(*) from rock_eval where parameter='totaal organisch koolstof [%]' and value>2
+samples	What is the average vitrinite value for the parameter 'vitrinite reflectance (random, mean) - %Rr'?	select avg(value) from vitrinite where parameter='vitrinite reflectance (random, mean) - %Rr'
+samples	Return the gas unit and average methane for each non-null unit.	select unit,avg(methane) from gas where unit is not null group by 1
+samples	How many wells have at least 25 samples with porosity above 20 percent?	select count(*) from (select nitg_nr from poroperm where porosity>20 group by 1 having count(*)>=25)
+samples	What percentage of all gas records lack a z coordinate, from 0 to 100 without rounding?	select 100.0*count(*) filter(where z is null)/count(*) from gas
+samples	Map Rock-Eval TOC measurements over 5 percent, using TOC as value.	select lon,lat,z,value from rock_eval where parameter='totaal organisch koolstof [%]' and value>5
+samples	Count wells with at least three different non-null gas formations.	select count(*) from (select nitg_nr from gas group by 1 having count(distinct formation)>=3)
+joins	How many wells have both gas samples and vitrinite records?	select count(*) from (select nitg_nr from gas intersect select nitg_nr from vitrinite)
+joins	How many wells have Rock-Eval records but no poroperm records?	select count(*) from (select nitg_nr from rock_eval except select nitg_nr from poroperm)
+joins	How many wells have records in all four sample tables?	select count(*) from (select nitg_nr from gas intersect select nitg_nr from poroperm intersect select nitg_nr from rock_eval intersect select nitg_nr from vitrinite)
+joins	Count wellbores with no exported stratigraphy.	select count(*) from (select nitg_nr from wellbore except select nitg_nr from stratigraphy)
+joins	How many methane measurements above 80 come from wells whose maximum vertical depth exceeds 3200 metres?	select count(*) from gas join wellbore using(nitg_nr) where methane>80 and max_tv>3200
+joins	Count distinct wells with porosity above 25 somewhere and a Chalk top anywhere in the same well.	select count(*) from (select nitg_nr from poroperm where porosity>25 intersect select nitg_nr from stratigraphy where unit_cd like 'CK%')
+joins	Count poroperm sample rows that fall inside at least one Rotliegend interval in the same well using inclusive along-hole bounds.	select count(*) from poroperm p where exists(select 1 from stratigraphy s where s.nitg_nr=p.nitg_nr and s.unit_cd like 'RO%' and p.ah between s.top_ah and s.bottom_ah)
+joins	How many wells have more than 100 survey stations but fewer than 20 exported path vertices, including wells with zero vertices?	select count(*) from wellbore w where n_stations>100 and (select count(*) from path p where p.nitg_nr=w.nitg_nr)<20
+joins	How many distinct wells have a gas sample deeper below NAP than their shallowest Chalk top?	select count(*) from (select nitg_nr,min(z) as deepest from gas group by 1) g join (select nitg_nr,max(z) as shallowest from stratigraphy where unit_cd like 'CK%' group by 1) s using(nitg_nr) where deepest<shallowest
+joins	Map wellheads with at least five gas samples, using the sample count as value.	select w.lon,w.lat,0 as z,g.n as value from wellbore w join (select nitg_nr,count(*) as n from gas group by 1 having count(*)>=5) g using(nitg_nr)

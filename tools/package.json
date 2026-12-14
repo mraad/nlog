@@ -1,0 +1,7 @@
+{
+  "name": "nlog-tools",
+  "private": true,
+  "type": "module",
+  "scripts": { "check": "node check_app.mjs" },
+  "devDependencies": { "playwright": "1.63.0" }
+}
